@@ -17,24 +17,15 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Filament\Navigation\NavigationItem;
-use App\Filament\Pages\LaporanKeuangan;
-use APp\Http\Middleware\EnsureUserHasMasjid;
+use Filament\Navigation\NavigationGroup;
+use App\Filament\Pages\SelectTenant;
+use App\Filament\Resources\MasjidRegistrationResource;
 
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
         return $panel
-            ->navigationItems([
-                NavigationItem::make('Laporan Keuangan')
-                    ->url(fn (): string => LaporanKeuangan::getUrl())
-                    ->icon('heroicon-o-document-chart-bar')
-                    ->isActiveWhen(fn (): bool => request()->routeIs('filament.pages.laporan-keuangan'))
-                    ->sort(1),
-            ])
-
-
             ->default()
             ->id('admin')
             ->path('admin')
@@ -43,8 +34,20 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
-            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverResources(
+                in: app_path('Filament/Resources'),
+                for: 'App\\Filament\\Resources'
+            )
+            ->resources([
+                MasjidRegistrationResource::class,
+            ])
+            ->discoverPages(
+                in: app_path('Filament/Pages'),
+                for: 'App\\Filament\\Pages'
+            )
+            ->pages([
+                SelectTenant::class,
+            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 Widgets\AccountWidget::class,
@@ -62,13 +65,32 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                AuthenticateSession::class,
+                Authenticate::class,
+            ])
+
+            ->navigationGroups([
+                NavigationGroup::make()
+                    ->label('Platform'),
+
+                NavigationGroup::make()
+                    ->label('Keuangan'),
+
+                NavigationGroup::make()
+                    ->label('Data Master'),
+
+                NavigationGroup::make()
+                    ->label('Administrasi'),
             ])
 
             ->font('Poppins')
                 ->colors([
                     'primary' => Color::Green,
             ])
+
+            ->renderHook(
+                'panels::auth.login.form.after',
+                fn () => view('filament.auth.register-link')
+            )
 
             ->renderHook(
                 'sidebar.end',

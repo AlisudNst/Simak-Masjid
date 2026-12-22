@@ -18,6 +18,8 @@ class PemasukanBarangResource extends Resource
     protected static ?string $model = PemasukanBarang::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'Data Master';
+    protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {
@@ -108,5 +110,36 @@ class PemasukanBarangResource extends Resource
     public static function getPluralLabel(): string
     {
         return 'Pemasukan Barang';
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can(
+            'viewAny',
+            PemasukanBarang::class
+        ) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can(
+            'create',
+            PemasukanBarang::class
+        ) ?? false;
+    }
+
+    public static function canEdit(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return auth()->user()?->can(
+            'update',
+            $record
+        ) ?? false;
+    }
+
+    public static function canDelete(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return false;
     }
 }

@@ -39,6 +39,9 @@
                         <a href="/list-barang" class="hover:text-green-200 px-3 py-1">
                             <i class="fas fa-boxes mr-1"></i> List Barang
                         </a>
+                        <a href="{{ route('public.masjid.index') }}">
+                            Cari Masjid
+                        </a>
                         
                         <!-- Admin Dropdown -->
                         <div class="relative group ml-4">
@@ -89,7 +92,7 @@
     <!-- Footer -->
     <footer class="bg-gray-800 text-white py-4">
         <div class="container mx-auto px-4 text-center">
-            <p>&copy; {{ date('Y') }} Created by M. Alisud Nasution.</p>
+            <p>&copy; {{ date('Y') }} </p>
         </div>
     </footer>
 

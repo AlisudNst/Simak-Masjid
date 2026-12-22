@@ -18,6 +18,8 @@ class KategoriPengeluaranResource extends Resource
     protected static ?string $model = KategoriPengeluaran::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'Data Master';
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
@@ -79,5 +81,36 @@ class KategoriPengeluaranResource extends Resource
     public static function getPluralLabel(): string
     {
         return 'Kategori';
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can(
+            'viewAny',
+            KategoriPengeluaran::class
+        ) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can(
+            'create',
+            KategoriPengeluaran::class
+        ) ?? false;
+    }
+
+    public static function canEdit(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return auth()->user()?->can(
+            'update',
+            $record
+        ) ?? false;
+    }
+
+    public static function canDelete(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return false;
     }
 }

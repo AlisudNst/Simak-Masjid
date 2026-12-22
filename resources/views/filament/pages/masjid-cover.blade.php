@@ -57,6 +57,6 @@
 
     <!-- Footer -->
     <div class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
-        <p>© {{ date('Y') }} created by M. Alisud Nasution.</p>
+        <p>© {{ date('Y') }} </p>
     </div>
 </x-filament::page>

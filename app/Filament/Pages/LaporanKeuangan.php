@@ -12,6 +12,7 @@ use Filament\Forms\Components\Actions\Action;
 use App\Models\Pemasukan;
 use App\Models\Pengeluaran;
 use Filament\Notifications\Notification;
+use App\Models\User;
 
 class LaporanKeuangan extends Page implements HasForms
 {
@@ -70,16 +71,19 @@ class LaporanKeuangan extends Page implements HasForms
 
         try {
             // Hitung total
-            $this->total_pemasukan = Pemasukan::whereBetween('tanggal', [$this->start_date, $this->end_date])
+            $this->total_pemasukan = Pemasukan::where('status', 'approved_pengurus')
+                ->whereBetween('tanggal', [$this->start_date, $this->end_date])
                 ->sum('nominal');
-            
-            $this->total_pengeluaran = Pengeluaran::whereBetween('tanggal', [$this->start_date, $this->end_date])
+
+            $this->total_pengeluaran = Pengeluaran::where('status', 'approved_pengurus')
+                ->whereBetween('tanggal', [$this->start_date, $this->end_date])
                 ->sum('jumlah');
-            
+
             $this->saldo = $this->total_pemasukan - $this->total_pengeluaran;
             
             // Ambil data untuk tabel
             $this->dataPemasukan = Pemasukan::with('sumberDana')
+                ->where('status', 'approved_pengurus')
                 ->whereBetween('tanggal', [$this->start_date, $this->end_date])
                 ->orderBy('tanggal', 'desc')
                 ->get();
@@ -94,6 +98,7 @@ class LaporanKeuangan extends Page implements HasForms
                 ->get();
                 
             $this->dataPengeluaran = Pengeluaran::with('kategoriPengeluaran')
+                ->where('status', 'approved_pengurus')
                 ->whereBetween('tanggal', [$this->start_date, $this->end_date])
                 ->orderBy('tanggal', 'desc')
                 ->get();
@@ -113,5 +118,20 @@ class LaporanKeuangan extends Page implements HasForms
     public function getGenerateReportActionProperty()
     {
         return $this->getGenerateReportAction();
+    }
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasRole([
+            User::ROLE_SUPER_ADMIN,
+            User::ROLE_ADMIN_MASJID,
+            User::ROLE_BENDAHARA,
+            User::ROLE_PENGURUS,
+        ]) ?? false;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return static::canAccess();
     }
 }

@@ -17,6 +17,8 @@ class SumberDanaResource extends Resource
     protected static ?string $model = SumberDana::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationGroup = 'Data Master';
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
@@ -83,5 +85,36 @@ class SumberDanaResource extends Resource
     public static function getPluralLabel(): string
     {
         return 'Sumber Dana';
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can(
+            'viewAny',
+            SumberDana::class
+        ) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can(
+            'create',
+            SumberDana::class
+        ) ?? false;
+    }
+
+    public static function canEdit(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return auth()->user()?->can(
+            'update',
+            $record
+        ) ?? false;
+    }
+
+    public static function canDelete(
+        \Illuminate\Database\Eloquent\Model $record
+    ): bool {
+        return false;
     }
 }

@@ -1,6 +1,9 @@
 *.log
 .DS_Store
 .env
+# Environment secrets
+.env.*
+!.env.example
 .env.backup
 .env.production
 .phpactor.json
@@ -22,3 +25,14 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+
+# Private uploaded documents and user files
+/storage/app/private/
+/storage/app/public/
+
+# Runtime files
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
